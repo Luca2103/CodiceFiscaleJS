@@ -1,7 +1,8 @@
 # Avvio / aggiornamento (dalla root del repo):
-#   podman compose -f site/compose.yaml up -d --build
+# --pull newer: scarica l'immagine Caddy aggiornata se disponibile (senza, resta quella in cache)
+#   podman compose -f site/compose.yaml up -d --build --pull newer
 # Indirizzo di ascolto configurabile con CF_BIND (default solo locale), es.:
-#   CF_BIND=0.0.0.0:8080 podman compose -f site/compose.yaml up -d --build
+#   CF_BIND=0.0.0.0:8080 podman compose -f site/compose.yaml up -d --build --pull newer
 name: codicefiscale
 
 services:

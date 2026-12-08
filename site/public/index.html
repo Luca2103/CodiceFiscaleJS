@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <!-- CSP anche nell'HTML: GitHub Pages non permette header personalizzati -->
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
     <meta name="referrer" content="no-referrer">
@@ -14,7 +14,7 @@
     <script src="app.js" defer></script>
 </head>
 <body>
-    <header class="jumbotron jumbotron-fluid text-center mb-0">
+    <header class="py-5 text-center bg-body-secondary">
         <div class="container">
             <h1 class="display-4 text-success">Codice Fiscale</h1>
             <p class="lead">Calcolo, decodifica e verifica del codice fiscale italiano</p>
@@ -30,79 +30,71 @@
         <!-- CALCOLO -->
         <section class="py-5" id="calcola">
             <div class="container">
-                <h2>Calcola</h2>
+                <h2 class="mb-3">Calcola</h2>
                 <form id="form-calcola" novalidate>
-                    <div class="form-row">
-                        <div class="form-group col-md-6">
-                            <label for="nome">Nome</label>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label" for="nome">Nome</label>
                             <input type="text" class="form-control" id="nome" autocomplete="given-name" required>
                             <div class="invalid-feedback">Inserisci il nome</div>
                         </div>
-                        <div class="form-group col-md-6">
-                            <label for="cognome">Cognome</label>
+                        <div class="col-md-6">
+                            <label class="form-label" for="cognome">Cognome</label>
                             <input type="text" class="form-control" id="cognome" autocomplete="family-name" required>
                             <div class="invalid-feedback">Inserisci il cognome</div>
                         </div>
-                    </div>
-                    <div class="form-row">
-                        <div class="form-group col-md-6">
-                            <label for="sesso">Sesso</label>
-                            <select class="custom-select" id="sesso" required>
+                        <div class="col-md-6">
+                            <label class="form-label" for="sesso">Sesso</label>
+                            <select class="form-select" id="sesso" required>
                                 <option value="M">Maschio</option>
                                 <option value="F">Femmina</option>
                             </select>
                         </div>
-                        <div class="form-group col-md-6">
-                            <label for="nascita">Data di nascita</label>
+                        <div class="col-md-6">
+                            <label class="form-label" for="nascita">Data di nascita</label>
                             <input type="date" class="form-control" id="nascita" min="1800-01-01" required>
                             <div class="invalid-feedback">Inserisci una data valida</div>
                         </div>
-                    </div>
-                    <div class="form-row">
-                        <div class="form-group col-md-6">
-                            <label for="provincia">Provincia di nascita (EE = Stato estero)</label>
-                            <select class="custom-select" id="provincia" required></select>
+                        <div class="col-md-6">
+                            <label class="form-label" for="provincia">Provincia di nascita (EE = Stato estero)</label>
+                            <select class="form-select" id="provincia" required></select>
                         </div>
-                        <div class="form-group col-md-6">
-                            <label for="comune">Comune o Stato di nascita</label>
-                            <select class="custom-select" id="comune" required></select>
+                        <div class="col-md-6">
+                            <label class="form-label" for="comune">Comune o Stato di nascita</label>
+                            <select class="form-select" id="comune" required></select>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary">Calcola</button>
+                            <button type="reset" class="btn btn-outline-secondary">Pulisci</button>
                         </div>
                     </div>
-                    <button type="submit" class="btn btn-primary">Calcola</button>
-                    <button type="reset" class="btn btn-outline-secondary">Pulisci</button>
                 </form>
 
-                <div class="form-group mt-4">
-                    <label for="risultato">Codice fiscale</label>
+                <div class="mt-4">
+                    <label class="form-label" for="risultato">Codice fiscale</label>
                     <div class="input-group">
-                        <input type="text" class="form-control text-monospace" id="risultato" readonly>
-                        <div class="input-group-append">
-                            <button class="btn btn-outline-primary" type="button" id="copia" disabled>Copia</button>
-                        </div>
+                        <input type="text" class="form-control font-monospace" id="risultato" readonly>
+                        <button class="btn btn-outline-primary" type="button" id="copia" disabled>Copia</button>
                     </div>
-                    <small class="form-text text-danger" id="errore-calcola" role="alert"></small>
+                    <div class="form-text text-danger" id="errore-calcola" role="alert"></div>
                 </div>
             </div>
         </section>
 
         <!-- DECODIFICA -->
-        <section class="py-5 bg-white" id="decodifica">
+        <section class="py-5 bg-body-tertiary" id="decodifica">
             <div class="container">
-                <h2>Decodifica</h2>
-                <form id="form-decodifica" novalidate>
-                    <div class="form-group">
-                        <label for="cf-decodifica">Codice fiscale</label>
-                        <div class="input-group">
-                            <input type="text" class="form-control text-monospace" id="cf-decodifica" maxlength="16" autocapitalize="characters" spellcheck="false">
-                            <div class="input-group-append">
-                                <button class="btn btn-outline-primary" type="submit">Decodifica</button>
-                            </div>
-                            <div class="invalid-feedback">Codice fiscale non valido</div>
-                        </div>
+                <h2 class="mb-3">Decodifica</h2>
+                <form id="form-decodifica" class="mb-3" novalidate>
+                    <label class="form-label" for="cf-decodifica">Codice fiscale</label>
+                    <div class="input-group has-validation">
+                        <input type="text" class="form-control font-monospace" id="cf-decodifica" maxlength="16" autocapitalize="characters" spellcheck="false">
+                        <button class="btn btn-outline-primary" type="submit">Decodifica</button>
+                        <div class="invalid-feedback">Codice fiscale non valido</div>
                     </div>
                 </form>
                 <dl class="row mb-0" id="esito-decodifica" hidden>
-                    <dt class="col-sm-4">Codice cognome / nome</dt><dd class="col-sm-8 text-monospace" data-field="codici"></dd>
+                    <dt class="col-sm-4">Codice cognome / nome</dt><dd class="col-sm-8 font-monospace" data-field="codici"></dd>
                     <dt class="col-sm-4">Sesso</dt><dd class="col-sm-8" data-field="sesso"></dd>
                     <dt class="col-sm-4">Data di nascita</dt><dd class="col-sm-8" data-field="nascita"></dd>
                     <dt class="col-sm-4">Luogo di nascita</dt><dd class="col-sm-8" data-field="luogo"></dd>
@@ -114,25 +106,21 @@
         <!-- VERIFICA -->
         <section class="py-5" id="verifica">
             <div class="container">
-                <h2>Verifica</h2>
+                <h2 class="mb-3">Verifica</h2>
                 <form id="form-verifica" novalidate>
-                    <div class="form-group">
-                        <label for="cf-verifica">Codice fiscale</label>
-                        <div class="input-group">
-                            <input type="text" class="form-control text-monospace" id="cf-verifica" maxlength="16" autocapitalize="characters" spellcheck="false">
-                            <div class="input-group-append">
-                                <button class="btn btn-outline-primary" type="submit">Verifica</button>
-                            </div>
-                            <div class="invalid-feedback">Codice fiscale non valido</div>
-                            <div class="valid-feedback">Codice fiscale valido</div>
-                        </div>
+                    <label class="form-label" for="cf-verifica">Codice fiscale</label>
+                    <div class="input-group has-validation">
+                        <input type="text" class="form-control font-monospace" id="cf-verifica" maxlength="16" autocapitalize="characters" spellcheck="false">
+                        <button class="btn btn-outline-primary" type="submit">Verifica</button>
+                        <div class="invalid-feedback">Codice fiscale non valido</div>
+                        <div class="valid-feedback">Codice fiscale valido</div>
                     </div>
                 </form>
             </div>
         </section>
     </main>
 
-    <footer class="py-4 text-center text-muted small">
+    <footer class="py-4 text-center text-body-secondary small border-top">
         Tutti i calcoli avvengono nel browser: nessun dato viene inviato.<br>
         Basato su <a href="https://github.com/lucavandro/CodiceFiscaleJS" rel="noopener noreferrer">CodiceFiscaleJS</a>
         v<span id="versione">__LIB_VERSION__</span> di Luca Vandro, licenza CC BY-SA.
