@@ -1,13 +1,28 @@
 # CodiceFiscale.js
 CodiceFiscale.js is a javascript and typescript utility library to compute and validate Italian  Italian Tax code (codice fiscale).
 
+> **Fork** — differenze rispetto all'originale:
+> - toolchain aggiornata (Babel 8, Jest 30, webpack 5, ESLint 10 + neostandard), 0 vulnerabilità `npm audit`;
+> - `dist/` ricompilato dai sorgenti attuali (quello upstream 2.4.0 non includeva il refactor) e verificato in CI;
+> - sito statico offline in [`site/`](site/README.md) al posto di `example/`, pubblicato su GitHub Pages.
+
 ### Check it out
-[CodiceFiscaleJS](https://lucavandro.github.io/CodiceFiscaleJS/)
+- Fork: <https://luca2103.github.io/CodiceFiscaleJS/>
+- Originale: <https://lucavandro.github.io/CodiceFiscaleJS/>
 
 ### Donate 
 [![Donate](https://img.shields.io/badge/Donate-PayPal-green.svg)](https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=W2M92TNMXR3CC&source=url)
 
 ## Change log
+
+**Version 2.5.0-luca2103.1** (fork by [Luca2103](https://github.com/Luca2103/CodiceFiscaleJS))
+- `dist/` rebuilt from current sources: the upstream 2.4.0 bundle did not include the 2.4.0 refactor.
+  Behaviour change: for cadastral codes with several suppressed names, reverse lookup now returns the first one (e.g. A002 → `ABBADIA`)
+- Toolchain upgrade: Babel 8, Jest 30, babel-loader 10, ESLint 10 + neostandard (replaces `standard`); removed `parallel-webpack` (incompatible with webpack 5)
+- 0 `npm audit` vulnerabilities, no deprecated packages; npm install scripts disabled via `.npmrc`
+- No more `eval()` in the webpack loader and in `update_comuni.js`; the update script now checks the download and escapes the data it writes
+- Comuni and province data checked against ISTAT (December 2026): up to date
+- New offline static site in `site/` (replaces `example/`), published on GitHub Pages; CI, CodeQL v4 and Dependabot
 
 **Version 2.4.0**
 - Complete JS migration of the update script with support for `npm run update_comuni`
@@ -75,3 +90,6 @@ AMD, UMD e CommonJS version are available. Check `dist` folder
 ## Available npm scripts:
 - `npm run build`: build the bundle into `dist` directory.
 - `npm run test`: launch the tests.
+- `npm run lint` / `npm run fix`: check / fix code style (ESLint + neostandard).
+- `npm run check`: lint + test + build.
+- `npm run update_comuni`: update `src/lista-comuni.js` from ISTAT data.

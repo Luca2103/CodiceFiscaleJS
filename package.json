@@ -1,12 +1,13 @@
 {
   "name": "codice-fiscale-js",
-  "version": "2.4.0",
-  "description": "The Italian Tax Code Library for Javascript and Typescript",
+  "version": "2.5.0-luca2103.1",
+  "description": "The Italian Tax Code Library for Javascript and Typescript (fork by Luca2103)",
+  "homepage": "https://luca2103.github.io/CodiceFiscaleJS/",
   "main": "dist/codice.fiscale.commonjs2.js",
   "types": "types/codice-fiscale.d.ts",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/lucavandro/CodiceFiscaleJS.git"
+    "url": "git+https://github.com/Luca2103/CodiceFiscaleJS.git"
   },
   "directories": {
     "test": "tests"
@@ -41,7 +42,8 @@
   "contributors": [
     "Walter Barbagallo <brb.walter@gmail.com>",
     "Marco Pesani <marco.pesani@gmail.com>",
-    "Arsenio Siani <arsenio.siani@gmail.com>"
+    "Arsenio Siani <arsenio.siani@gmail.com>",
+    "Luca2103 (https://github.com/Luca2103)"
   ],
   "license": "CC-BY-SA-4.0",
   "jest": {
