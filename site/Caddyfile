@@ -1,0 +1,24 @@
+{
+	admin off
+	auto_https off
+}
+
+:8080 {
+	root * /srv
+	rewrite /favicon.ico /favicon.svg
+	encode gzip
+	file_server
+
+	header {
+		# Il browser può caricare solo risorse di questo sito: nessuna chiamata esterna
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		-Server
+	}
+	@static path *.js *.css
+	header @static Cache-Control "public, max-age=3600"
+	@html path / /index.html
+	header @html Cache-Control "no-cache"
+}

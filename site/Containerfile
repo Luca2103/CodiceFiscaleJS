@@ -1,0 +1,21 @@
+# Sito Codice Fiscale: pagina statica servita da Caddy, nessun accesso a internet a runtime.
+# Il contesto di build è la root del repo (serve dist/ e package.json):
+#   podman build -f site/Containerfile -t codicefiscale .
+
+FROM docker.io/library/caddy:2-alpine AS prep
+WORKDIR /srv
+COPY site/public/ ./
+# Libreria sempre presa dalla build corrente in dist/: dopo un pull dall'upstream basta ricostruire
+COPY dist/codice.fiscale.var.js ./
+COPY package.json /tmp/package.json
+RUN VERSION="$(sed -n 's/^ *"version": *"\([^"]*\)".*/\1/p' /tmp/package.json | head -n1)" \
+ && sed -i "s/__LIB_VERSION__/${VERSION:-?}/" index.html \
+ # La build fallisce se qualche file carica risorse esterne (i normali link <a> sono ammessi)
+ && if grep -En 'src="(https?:)?//|<link[^>]*href="(https?:)?//|@import|url\((https?:)?//|sourceMappingURL' index.html app.css app.js bootstrap.min.css; then \
+      echo "ERRORE: riferimenti a risorse esterne trovati" >&2; exit 1; fi
+
+FROM docker.io/library/caddy:2-alpine
+COPY site/Caddyfile /etc/caddy/Caddyfile
+COPY --from=prep /srv /srv
+EXPOSE 8080
+HEALTHCHECK --interval=30s --timeout=3s CMD wget -q --spider http://127.0.0.1:8080/ || exit 1

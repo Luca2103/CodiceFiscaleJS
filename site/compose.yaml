@@ -1,0 +1,26 @@
+# Avvio / aggiornamento (dalla root del repo):
+#   podman compose -f site/compose.yaml up -d --build
+# Indirizzo di ascolto configurabile con CF_BIND (default solo locale), es.:
+#   CF_BIND=0.0.0.0:8080 podman compose -f site/compose.yaml up -d --build
+name: codicefiscale
+
+services:
+  codicefiscale:
+    build:
+      context: ..
+      dockerfile: site/Containerfile
+    image: localhost/codicefiscale:latest
+    container_name: codicefiscale
+    restart: unless-stopped
+    ports:
+      - "${CF_BIND:-127.0.0.1:8080}:8080"
+    networks:
+      - offline
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: ["/config", "/data"]
+
+networks:
+  offline:
+    internal: true # nessuna route verso internet

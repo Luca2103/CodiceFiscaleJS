@@ -1,0 +1,17 @@
+body {
+    background-color: #f7f7f9;
+}
+
+section {
+    scroll-margin-top: 1rem;
+}
+
+#risultato {
+    font-size: 1.25rem;
+    letter-spacing: 0.05em;
+}
+
+#cf-decodifica,
+#cf-verifica {
+    text-transform: uppercase;
+}
