@@ -1,4 +1,3 @@
-/* eslint-env jest */
 import CodiceFiscale from '../src/codice-fiscale.js'
 
 describe('CodiceFiscale.compute', () => {
@@ -108,7 +107,7 @@ describe('CodiceFiscale.compute', () => {
         birthplaceProvincia: 'EE'
       })
     }
-    expect(comuneInventato).toThrowError('Comune with name of Foo and prov EE doesn\'t exists')
+    expect(comuneInventato).toThrow('Comune with name of Foo and prov EE doesn\'t exists')
   })
 
   test('calcola il codice fiscale anche quando viene passato come birthplace il CC di un comune', () => {

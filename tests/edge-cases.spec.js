@@ -1,5 +1,3 @@
-/* eslint-env jest */
-/* eslint-disable camelcase */
 import CodiceFiscale from '../src/codice-fiscale'
 import { daysInMonth, isValidDate, getValidDate, getAllSubsets } from '../src/utils'
 import { Comune } from '../src/comune'

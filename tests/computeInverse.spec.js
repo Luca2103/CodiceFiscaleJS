@@ -10,14 +10,14 @@ describe('Calcolo codice fiscale inverso -> metodo .computeInverse', () => {
     const notAString = function () {
       CodiceFiscale.computeInverse(0)
     }
-    expect(notAString).toThrowError('CodiceFiscale constructor accept either a valid string or a plain object. Check the documentation')
+    expect(notAString).toThrow('CodiceFiscale constructor accept either a valid string or a plain object. Check the documentation')
   })
 
   test("restituisce falso se l'input è stringa formattata male", () => {
     const notValid = function () {
       CodiceFiscale.computeInverse('BNZVCN32SC0E573Z')
     }
-    expect(notValid).toThrowError('Provided input is not a valid Codice Fiscale')
+    expect(notValid).toThrow('Provided input is not a valid Codice Fiscale')
   })
 
   /*  Nome: MARIO

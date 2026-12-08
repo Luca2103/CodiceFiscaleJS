@@ -1,4 +1,3 @@
-/* eslint-env jest */
 import { Comune } from '../src/comune.js'
 
 describe('La classe Comune', () => {

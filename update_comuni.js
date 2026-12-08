@@ -1,6 +1,6 @@
-/* eslint-disable */
 const fs = require('fs')
 const path = require('path')
+const { pathToFileURL } = require('url')
 
 const ISTAT_DATA_URL = 'https://www.istat.it/storage/codici-unita-amministrative/Elenco-comuni-italiani.csv'
 const ISTAT_FILE_NAME = 'Elenco-comuni-italiani.csv'
@@ -16,6 +16,7 @@ async function main () {
   console.log('Scarico i dati...')
   try {
     const response = await fetch(ISTAT_DATA_URL)
+    if (!response.ok) throw new Error(`HTTP ${response.status} ${response.statusText}`)
     const arrayBuffer = await response.arrayBuffer()
     fs.writeFileSync(ISTAT_FILE_PATH, Buffer.from(arrayBuffer))
     console.log('Download completato')
@@ -81,7 +82,7 @@ async function main () {
     return
   }
 
-  const nuova_lista_comuni = []
+  const nuovaListaComuni = []
 
   for (let i = 1; i < parsedCsv.length; i++) {
     const cols = parsedCsv[i]
@@ -113,74 +114,71 @@ async function main () {
 
     name = name.toUpperCase().trim()
 
-    nuova_lista_comuni.push([cod, prov, name])
+    nuovaListaComuni.push([cod, prov, name])
   }
 
   console.log('Confronto i nuovi dati con quelli presenti')
 
-  // Read current COMUNI
-  const txtComuni = fs.readFileSync(COMUNI_FILE_PATH, 'utf8')
-  const arrayStart = txtComuni.indexOf('[')
-  const arrayStr = txtComuni.substring(arrayStart, txtComuni.lastIndexOf(']') + 1)
-  const lista_comuni = eval(arrayStr)
+  // Read current COMUNI (i file dati sono moduli ES: li importiamo invece di usare eval)
+  const { COMUNI } = await import(pathToFileURL(COMUNI_FILE_PATH).href)
+  const listaComuni = COMUNI.map(c => [...c])
 
   // For original flag preservation
   const originalFlags = new Map()
-  lista_comuni.forEach(comune => {
+  listaComuni.forEach(comune => {
     originalFlags.set(comune[0], comune[3])
     if (comune.length > 3) comune.splice(3, 1)
   })
 
   // Read current PROVINCE
-  let txtProvince = fs.readFileSync(PROVINCE_FILE_PATH, 'utf8')
-  txtProvince = txtProvince.replace('export const PROVINCE = ', '').replace(/:/g, '":').replace(/,\r?\n/g, ',\n"').replace(/\{\r?\n/g, '{\n"')
-  const lista_province = Object.keys(eval(`(${txtProvince})`))
+  const { PROVINCE } = await import(pathToFileURL(PROVINCE_FILE_PATH).href)
+  const listaProvince = Object.keys(PROVINCE)
 
-  const nuove_province = new Set()
-  const nuovi_comuni = []
+  const nuoveProvince = new Set()
+  const nuoviComuni = []
 
   // Helper to check if array exists
-  const stringified_lista_comuni = new Set(lista_comuni.map(c => JSON.stringify(c)))
+  const stringifiedListaComuni = new Set(listaComuni.map(c => JSON.stringify(c)))
 
-  for (const comune of nuova_lista_comuni) {
-    if (!stringified_lista_comuni.has(JSON.stringify(comune))) {
-      lista_comuni.push(comune)
-      nuovi_comuni.push(comune)
-      stringified_lista_comuni.add(JSON.stringify(comune))
+  for (const comune of nuovaListaComuni) {
+    if (!stringifiedListaComuni.has(JSON.stringify(comune))) {
+      listaComuni.push(comune)
+      nuoviComuni.push(comune)
+      stringifiedListaComuni.add(JSON.stringify(comune))
     }
-    if (!lista_province.includes(comune[1])) {
-      nuove_province.add(comune[1])
+    if (!listaProvince.includes(comune[1])) {
+      nuoveProvince.add(comune[1])
     }
   }
 
-  const stringified_nuova_lista = new Set(nuova_lista_comuni.map(c => JSON.stringify([c[0], c[1], c[2]])))
+  const stringifiedNuovaLista = new Set(nuovaListaComuni.map(c => JSON.stringify([c[0], c[1], c[2]])))
 
   // Re-add flags
-  for (const comune of lista_comuni) {
+  for (const comune of listaComuni) {
     const baseComune = [comune[0], comune[1], comune[2]]
 
     if (comune[1] === 'EE') {
       // Keep original flag for foreign countries (default to 1 if new)
       comune[3] = originalFlags.has(comune[0]) ? originalFlags.get(comune[0]) : 1
-    } else if (stringified_nuova_lista.has(JSON.stringify(baseComune))) {
+    } else if (stringifiedNuovaLista.has(JSON.stringify(baseComune))) {
       comune[3] = 1
     } else {
       comune[3] = 0
     }
   }
 
-  console.log(`Trovati ${nuovi_comuni.length} nuovi comuni`)
-  console.log(`Trovate ${nuove_province.size} nuove province`)
+  console.log(`Trovati ${nuoviComuni.length} nuovi comuni`)
+  console.log(`Trovate ${nuoveProvince.size} nuove province`)
 
-  if (nuove_province.size > 0) {
-    const NUOVE_PROVINCE_FILE_NAME = 'nuove_province.txt'
+  if (nuoveProvince.size > 0) {
+    const NUOVE_PROVINCE_FILE_NAME = 'nuoveProvince.txt'
     const NUOVE_PROVINCE_FILE_PATH = path.join(__dirname, NUOVE_PROVINCE_FILE_NAME)
     console.log(`Le sigle delle nuove province sono salvate nel file ${NUOVE_PROVINCE_FILE_NAME}`)
-    fs.writeFileSync(NUOVE_PROVINCE_FILE_PATH, Array.from(nuove_province).join('\n') + '\n')
+    fs.writeFileSync(NUOVE_PROVINCE_FILE_PATH, Array.from(nuoveProvince).join('\n') + '\n')
   }
 
   // Sorting
-  lista_comuni.sort((a, b) => {
+  listaComuni.sort((a, b) => {
     // python script sorted by: "\r,\r".join([x[2],x[0],x[1],str(x[3])])
     const strA = [a[2], a[0], a[1], String(a[3])].join('\r,\r')
     const strB = [b[2], b[0], b[1], String(b[3])].join('\r,\r')
@@ -189,23 +187,14 @@ async function main () {
     return 0
   })
 
-  const outStream = fs.createWriteStream(COMUNI_FILE_PATH)
-  outStream.write('export const COMUNI = [ \n')
-  for (let i = 0; i < lista_comuni.length; i++) {
-    const c = lista_comuni[i]
-    let name = c[2]
-    if (name.includes(' * ')) {
-      name = name.split(' * ')[0]
-    }
-    outStream.write(`["${c[0]}","${c[1]}","${name}",${c[3]}]`)
-    if (i !== lista_comuni.length - 1) {
-      outStream.write(',\n')
-    } else {
-      outStream.write('\n')
-    }
-  }
-  outStream.write(']\n')
-  outStream.end()
+  // Stringhe sempre escapate (i dati arrivano da una fonte esterna) e nello stile richiesto da neostandard:
+  // apici singoli, doppi solo se il nome contiene un apostrofo (es. "SANT'ANGELO")
+  const quote = s => s.includes("'") ? JSON.stringify(s) : `'${JSON.stringify(s).slice(1, -1).replace(/\\"/g, '"')}'`
+  const rows = listaComuni.map(c => {
+    const name = c[2].includes(' * ') ? c[2].split(' * ')[0] : c[2]
+    return `  [${quote(c[0])}, ${quote(c[1])}, ${quote(name)}, ${Number(c[3])}]`
+  })
+  fs.writeFileSync(COMUNI_FILE_PATH, `export const COMUNI = [\n${rows.join(',\n')}\n]\n`)
 
   console.log(`File ${COMUNI_FILE_NAME} aggiornato`)
 
@@ -215,4 +204,7 @@ async function main () {
   }
 }
 
-main()
+main().catch(err => {
+  console.error(err)
+  process.exit(1)
+})

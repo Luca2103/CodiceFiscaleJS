@@ -1,3 +1,3 @@
+// Copia di compatibilità: dist/codice-fiscale-var.js è un alias storico di dist/codice.fiscale.var.js
 const fs = require('fs')
-fs.createReadStream('./dist/codice.fiscale.var.js')
-  .pipe(fs.createWriteStream('./dist/codice-fiscale-var.js'))
+fs.copyFileSync('./dist/codice.fiscale.var.js', './dist/codice-fiscale-var.js')

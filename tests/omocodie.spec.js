@@ -1,4 +1,3 @@
-/* eslint-env jest */
 import CodiceFiscale from '../src/codice-fiscale.js'
 
 describe('CodiceFiscale.getOmocodie', () => {

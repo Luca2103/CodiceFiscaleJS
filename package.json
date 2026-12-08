@@ -6,43 +6,36 @@
   "types": "types/codice-fiscale.d.ts",
   "repository": {
     "type": "git",
-    "url": "git://github.com/lucavandro/CodiceFiscaleJS.git"
+    "url": "git+https://github.com/lucavandro/CodiceFiscaleJS.git"
   },
   "directories": {
     "test": "tests"
   },
-  "devDependencies": {
-    "@babel/cli": "^7.10.5",
-    "@babel/core": "^7.10.5",
-    "@babel/preset-env": "^7.10.4",
-    "babel-jest": "^30.4.1",
-    "babel-loader": "^8.1.0",
-    "jest": "^29.7.0",
-    "parallel-webpack": "^2.6.0",
-    "standard": "^17.1.2",
-    "webpack": "^5.109.2",
-    "webpack-cli": "^7.2.2"
-  },
-  "standard": {
-    "env": [
-      "jest"
-    ],
-    "ignore": [
-      "update_comuni.js",
-      "comuni-optimizer-loader.js",
-      "example/",
-      "dist/"
-    ]
+  "engines": {
+    "node": ">=22.18.0"
   },
   "scripts": {
-    "build": "npm run webpack && npm run rename",
-    "clean": "rm ./example/codice.fiscale.var.js",
+    "build": "webpack && node utils.js",
     "test": "jest",
-    "fix": "standard --fix",
-    "standard": "standard",
-    "rename": "node utils.js",
-    "webpack": "webpack",
+    "lint": "eslint .",
+    "fix": "eslint . --fix",
+    "check": "npm run lint && npm test && npm run build",
     "update_comuni": "node update_comuni.js"
+  },
+  "devDependencies": {
+    "@babel/core": "^8.1.5",
+    "@babel/preset-env": "^8.1.5",
+    "babel-jest": "^30.5.2",
+    "babel-loader": "^10.1.1",
+    "eslint": "^10.16.0",
+    "jest": "^30.5.2",
+    "neostandard": "^0.14.2",
+    "webpack": "^5.113.0",
+    "webpack-cli": "^7.3.3"
+  },
+  "overrides": {
+    "glob": "^15.0.3",
+    "minimatch": "^11.0.12"
   },
   "author": "Luca Vandro <lucavandro@gmail.com>",
   "contributors": [
@@ -50,7 +43,7 @@
     "Marco Pesani <marco.pesani@gmail.com>",
     "Arsenio Siani <arsenio.siani@gmail.com>"
   ],
-  "license": "CC BY SA",
+  "license": "CC-BY-SA-4.0",
   "jest": {
     "moduleDirectories": [
       "node_modules",

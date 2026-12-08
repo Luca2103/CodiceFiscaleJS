@@ -1,4 +1,3 @@
-/* eslint-env jest */
 import CodiceFiscale from '../src/codice-fiscale.js'
 
 const { describe, test, expect } = global
@@ -78,14 +77,14 @@ describe('CodiceFiscale.findLocationCode', () => {
     const comuneInventato = function () {
       CodiceFiscale.findLocationCode('Foo', 'Bar')
     }
-    expect(comuneInventato).toThrowError('Comune with name of Foo and prov Bar doesn\'t exists')
+    expect(comuneInventato).toThrow('Comune with name of Foo and prov Bar doesn\'t exists')
   })
 
   test('se il comune non esiste lancia un eccezione', () => {
     const comuneInventato = function () {
       CodiceFiscale.findLocationCode('Foo', 'RM')
     }
-    expect(comuneInventato).toThrowError('Comune with name of Foo and prov RM doesn\'t exists')
+    expect(comuneInventato).toThrow('Comune with name of Foo and prov RM doesn\'t exists')
   })
 })
 

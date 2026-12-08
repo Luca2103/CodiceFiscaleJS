@@ -1,4 +1,3 @@
-/* eslint-env jest */
 import CodiceFiscale from '../src/codice-fiscale.js'
 
 describe('Error in getting day of birth in reverse CF check #85', () => {

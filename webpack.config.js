@@ -1,6 +1,6 @@
 const path = require('path')
 
-function createConfig (options) {
+function createConfig (target) {
   return {
     mode: 'production',
     entry: {
@@ -8,44 +8,34 @@ function createConfig (options) {
     },
     output: {
       path: path.resolve(__dirname, 'dist'),
-      filename: 'codice.fiscale.' + options.target + '.js',
-      library: 'CodiceFiscale',
-      libraryTarget: options.target
+      filename: `codice.fiscale.${target}.js`,
+      library: {
+        name: 'CodiceFiscale',
+        type: target
+      }
     },
     module: {
       rules: [
         {
           test: /lista-comuni\.js$/,
           enforce: 'pre',
-          use: [
-            {
-              loader: path.resolve(__dirname, 'comuni-optimizer-loader.js')
-            }
-          ]
+          use: [{ loader: path.resolve(__dirname, 'comuni-optimizer-loader.js') }]
         },
         {
-          test: /\.json$/,
-          loader: 'json-loader'
-        }, {
           test: /\.js$/,
-          exclude: /(node_modules|bower_components)/,
-          use: {
-            loader: 'babel-loader'
-          }
+          exclude: /node_modules/,
+          use: { loader: 'babel-loader' }
         }
       ]
     },
     optimization: {
       minimize: true
+    },
+    // Il bundle contiene l'intera lista dei comuni: la dimensione è attesa
+    performance: {
+      hints: false
     }
   }
 }
 
-const targets = [
-  'var',
-  'commonjs2',
-  'umd',
-  'amd'
-]
-
-module.exports = targets.map(target => createConfig({ target }))
+module.exports = ['var', 'commonjs2', 'umd', 'amd'].map(createConfig)

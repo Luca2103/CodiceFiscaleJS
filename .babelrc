@@ -1,8 +1,7 @@
 {
   "presets": [
     ["@babel/preset-env", {
-      "debug": true,
-      "modules": "cjs"
+      "modules": "commonjs"
     }]
   ]
 }
