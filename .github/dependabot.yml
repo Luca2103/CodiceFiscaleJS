@@ -1,0 +1,20 @@
+# Aggiornamenti automatici: apre PR settimanali per dipendenze npm e GitHub Actions
+# (aggiorna anche gli hash di commit delle action). La CI verifica ogni PR.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      dev-dependencies:
+        patterns: ["*"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+
