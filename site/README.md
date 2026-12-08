@@ -7,7 +7,22 @@ Sito statico per calcolare, decodificare e verificare il codice fiscale, basato 
 - la pagina non carica risorse esterne, e la CSP `default-src 'self'` lo impone al browser;
 - la build fallisce se un file del sito contiene riferimenti esterni.
 
-## Avvio
+## GitHub Pages
+
+Il workflow `.github/workflows/site-pages.yml` pubblica il sito sul GitHub Pages del fork:
+- a ogni push su `master` che tocca `site/`, `dist/codice.fiscale.var.js` o `package.json`;
+- a mano, da Actions > "Sito su GitHub Pages" > Run workflow;
+- ogni lunedì, come rete di sicurezza.
+
+Configurazione da fare una volta:
+1. **Settings > Pages > Build and deployment > Source: "GitHub Actions"**.
+2. Nella scheda **Actions** del fork, abilita i workflow (nei fork sono disattivati di default).
+
+GitHub Pages non permette header HTTP personalizzati, quindi la CSP è anche in un
+`<meta>` dentro `index.html` (unica differenza: manca `frame-ancestors`, che col meta non funziona).
+Le action sono fissate per hash di commit.
+
+## Container locale
 
 ```sh
 podman compose -f site/compose.yaml up -d --build
@@ -33,7 +48,17 @@ al momento della build, e la versione mostrata nel footer viene da `package.json
 
 ```sh
 git pull                       # dopo "Sync fork" su GitHub (oppure: git fetch upstream && git merge upstream/master)
-podman compose -f site/compose.yaml up -d --build
+podman compose -f site/compose.yaml up -d --build   # solo per il container locale
+```
+
+Su GitHub Pages l'aggiornamento è automatico: il sync porta il nuovo `dist/` su `master` e il workflow ripubblica.
+Se il sync non avviasse il workflow, ci pensa il run settimanale (o un avvio manuale).
+
+Per sincronizzare da terminale invece che dal pulsante "Sync fork":
+
+```sh
+git remote add upstream https://github.com/lucavandro/CodiceFiscaleJS.git   # una volta
+git fetch upstream && git merge upstream/master && git push
 ```
 
 ## Struttura
@@ -41,6 +66,7 @@ podman compose -f site/compose.yaml up -d --build
 | File | Ruolo |
 |---|---|
 | `public/` | HTML, JS e CSS del sito (Bootstrap 4 senza Google Fonts) |
-| `Containerfile` | Build dell'immagine: copia il sito + libreria da `dist/`, inserisce la versione, controlla i riferimenti esterni |
+| `build.sh` | Prepara il sito (sito + libreria da `dist/`, versione, controllo riferimenti esterni); usato da container e workflow |
+| `Containerfile` | Immagine Caddy che esegue `build.sh` |
 | `Caddyfile` | Server statico su `:8080` con header di sicurezza |
 | `compose.yaml` | Servizio `codicefiscale` su rete interna, filesystem in sola lettura |
